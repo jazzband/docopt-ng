@@ -27,10 +27,21 @@
 
   See https://github.com/jazzband/docopt-ng/pull/71 and
   https://github.com/jazzband/docopt-ng/issues/60
+- `DocoptExit` now carries `collected` and `left` when there are unmatched
+  arguments left over (for example `prog x y` with `Usage: prog <a>`).
+  Before, both were empty lists in that case.
+  See https://github.com/jazzband/docopt-ng/pull/63 and
+  https://github.com/jazzband/docopt-ng/issues/59
 
 ### Changed
 
-- Switched from black to ruff for formatting. Dropped use of pre-commit.
+- BREAKING: Internal names are now private (prefixed with `_`). The public
+  API is `docopt`, `DocoptExit` and `ParsedOptions`, which are now all
+  listed in `__all__`. Code that imported internals such as `Option`,
+  `Argument`, `parse_argv`, `formal_usage`, `extras` or `levenshtein`
+  from `docopt` will need to change.
+  See https://github.com/jazzband/docopt-ng/pull/55
+- Switched from black to ruff for formatting.
 - Began testing python 3.13 and 3.14 in CI.
 - (for devs) Switched from PDM to [uv](https://docs.astral.sh/uv/) as the
   project/package manager, and from pdm-backend to hatchling as the build
