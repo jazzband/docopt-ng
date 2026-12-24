@@ -707,7 +707,10 @@ def _parse_argv(
         elif (
             current_token.startswith("-")
             and current_token != "-"
-            and not isanumber(current_token)
+            and (
+                not isanumber(current_token)
+                or any(option.short == current_token for option in options)
+            )
         ):
             parsed += _parse_shorts(tokens, options, more_magic=more_magic)
         elif options_first:
