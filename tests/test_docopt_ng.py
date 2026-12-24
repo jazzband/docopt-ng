@@ -80,3 +80,29 @@ def test_docopt_ng_dot_access_with_dash():
     assert arguments.v
     assert arguments.FILE == "file.py"
     assert arguments.dash_arg
+
+
+@pytest.mark.parametrize(
+    ("usage", "argv", "expected"),
+    [
+        ("Usage: codec [-1] <file>", ["-1", "demo"], {"-1": True, "<file>": "demo"}),
+        (
+            "Usage: codec [options]\n\nOptions:\n  -1 --fast  Enable fast mode.",
+            ["-1"],
+            {"--fast": True},
+        ),
+        (
+            "Usage: codec [-1 <v>]\n\nOptions:\n  -1 <v>  Set number.",
+            ["-1", "-6.5"],
+            {"-1": "-6.5"},
+        ),
+        ("Usage: codec [-1] <file>", ["-12"], {"-1": False, "<file>": "-12"}),
+        (
+            "Usage: codec [-1] [--] <file>",
+            ["--", "-1"],
+            {"--": True, "-1": False, "<file>": "-1"},
+        ),
+    ],
+)
+def test_declared_numeric_short_option(usage, argv, expected):
+    assert docopt.docopt(usage, argv) == expected
