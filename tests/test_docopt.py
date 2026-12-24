@@ -1246,3 +1246,24 @@ def test_lint_docstring(doc: str, error_message: str):
     doc_sections = _parse_docstring_sections(dedent(doc))
     with pytest.raises(DocoptLanguageError, match=re.escape(error_message)):
         _lint_docstring(doc_sections)
+
+
+def test_usage_keeps_program_name_inside_groups():
+    choices = "Usage: prog say ( prog | other )"
+    assert docopt(choices, "say prog") == {"say": True, "prog": True, "other": False}
+    assert docopt(choices, "say other") == {"say": True, "prog": False, "other": True}
+    with raises(DocoptExit):
+        docopt(choices, "say")
+
+    optional = "Usage: prog run [ prog ]"
+    assert docopt(optional, "run prog") == {"run": True, "prog": True}
+    assert docopt(optional, "run") == {"run": True, "prog": False}
+
+
+def test_formal_usage_preserves_top_level_alternatives():
+    assert _formal_usage("prog start prog stop") == "( start ) | ( stop )"
+    assert (
+        _formal_usage("prog start <label ( prog more> prog stop")
+        == "( start <label ( prog more> ) | ( stop )"
+    )
+    assert _formal_usage("prog start < prog stop") == "( start < ) | ( stop )"

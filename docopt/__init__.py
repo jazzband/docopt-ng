@@ -812,7 +812,33 @@ def _lint_docstring(sections: _DocSections):
 
 def _formal_usage(usage: str) -> str:
     program_name, *tokens = usage.split()
-    return "( " + " ".join(") | (" if s == program_name else s for s in tokens) + " )"
+    arguments = " ".join(tokens)
+    markers = re.compile(
+        rf"(?P<program>(?<!\S){re.escape(program_name)}(?!\S))|[<()\[\]]"
+    )
+    last_angle = arguments.rfind(">")
+    pieces: list[str] = []
+    depth = pos = copy_from = 0
+    while True:
+        match = markers.search(arguments, pos)
+        if match is None:
+            break
+        token = match.group()
+        pos = match.end()
+        if match.lastgroup == "program":
+            if depth == 0:
+                pieces.extend((arguments[copy_from : match.start()], ") | ("))
+                copy_from = pos
+        elif token == "<":
+            # An angle-bracket argument can contain spaces and grammar punctuation.
+            if match.start() < last_angle:
+                pos = arguments.index(">", pos) + 1
+        elif token in "([":
+            depth += 1
+        else:
+            depth -= 1
+    pieces.append(arguments[copy_from:])
+    return "( " + "".join(pieces) + " )"
 
 
 def _extras(
