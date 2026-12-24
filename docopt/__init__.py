@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import re
 import sys
+from copy import copy
 from typing import Any
 from typing import Callable
 from typing import NamedTuple
@@ -184,7 +185,12 @@ class _LeafPattern(_Pattern):
         same_name = [a for a in collected if a.name == self.name]
         if type(self.value) == int and len(same_name) > 0:  # noqa: E721
             if isinstance(same_name[0].value, int):
-                same_name[0].value += 1
+                previous = same_name[0]
+                updated = copy(previous)
+                updated.value = previous.value + 1
+                collected = [
+                    updated if item is previous else item for item in collected
+                ]
             return True, left_, collected
         if type(self.value) == int and not same_name:  # noqa: E721
             match.value = 1
@@ -194,7 +200,12 @@ class _LeafPattern(_Pattern):
                 increment = [match.value]
             if same_name[0].value is not None and increment is not None:
                 if isinstance(same_name[0].value, type(increment)):
-                    same_name[0].value += increment
+                    previous = same_name[0]
+                    updated = copy(previous)
+                    updated.value = previous.value + increment
+                    collected = [
+                        updated if item is previous else item for item in collected
+                    ]
             return True, left_, collected
         elif not same_name and type(self.value) == list:  # noqa: E721
             if isinstance(match.value, str):
